@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz WordPress - Σωστό ή Λάθος</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #f9fafb, #dbeafe);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .quiz-container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      width: 90%;
+      max-width: 700px;
+      padding: 30px;
+      text-align: center;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    h1 {
+      color: #1e3a8a;
+      margin-bottom: 20px;
+    }
+    .question {
+      font-size: 1.1rem;
+      margin: 20px 0;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    .true { background-color: #4ade80; }
+    .false { background-color: #f87171; }
+    button:hover { opacity: 0.85; }
+    .result {
+      font-size: 1.3rem;
+      color: #1e40af;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>Quiz WordPress - Σωστό ή Λάθος</h1>
+    <div id="quiz"></div>
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    const questions = [
+      { text: "Το WordPress είναι ένα λογισμικό διαχείρισης περιεχομένου (CMS) που διατίθεται δωρεάν και χαρακτηρίζεται από ευκολία χρήσης και ευελιξία.", answer: true },
+      { text: "Η εγκατάσταση του WordPress μπορεί να γίνει μόνο μέσω αυτόματων εργαλείων όπως το Softaculous και δεν υποστηρίζεται χειροκίνητη εγκατάσταση.", answer: false },
+      { text: "Κατά τη χειροκίνητη εγκατάσταση WordPress, απαιτείται η δημιουργία νέας βάσης δεδομένων MySQL με ισχυρό κωδικό χρήστη.", answer: true },
+      { text: "Στην πρώτη σελίδα εγκατάστασης του WordPress, ορίζουμε το όνομα χρήστη και τον κωδικό πρόσβασης του διαχειριστή, που καλό είναι να είναι ίδιοι με τα στοιχεία της βάσης δεδομένων για ευκολία.", answer: false },
+      { text: "Μετά την εγκατάσταση, ο διαχειριστής έχει πρόσβαση σε λειτουργίες όπως η επιλογή θεμάτων, η δημιουργία σελίδων και αναρτήσεων, και η προσθήκη προσθέτων.", answer: true },
+      { text: "Τα πρόσθετα (plugins) μπορούν να εγκατασταθούν μόνο μέσω FTP και δεν υπάρχει η δυνατότητα εγκατάστασης από το περιβάλλον διαχείρισης του WordPress.", answer: false },
+      { text: "Τα premium θέματα WordPress προσφέρουν περισσότερες επιλογές παραμετροποίησης και είναι συνήθως πιο βελτιστοποιημένα για ταχύτητα από τα δωρεάν θέματα.", answer: true },
+      { text: "Τα WordPress themes πρέπει να είναι responsive, ώστε να προσαρμόζονται αυτόματα σε διαφορετικές συσκευές και αναλύσεις οθόνης.", answer: true },
+      { text: "Τα page builders, όπως το Visual Composer, επιτρέπουν στους χρήστες να δημιουργούν σελίδες με drag-and-drop, χωρίς να απαιτούνται γνώσεις κώδικα.", answer: true },
+      { text: "Το πρόσθετο Yoast SEO προσφέρεται μόνο επί πληρωμή και δεν υπάρχει δωρεάν έκδοση για βασική χρήση.", answer: false }
+    ];
+
+    let score = 0;
+    const quizDiv = document.getElementById("quiz");
+    const resultDiv = document.getElementById("result");
+
+    function loadQuiz() {
+      questions.forEach((q, index) => {
+        const questionDiv = document.createElement("div");
+        questionDiv.classList.add("question");
+        questionDiv.innerHTML = `
+          <p><strong>${index + 1}.</strong> ${q.text}</p>
+          <button class="true">Σωστό</button>
+          <button class="false">Λάθος</button>
+        `;
+        quizDiv.appendChild(questionDiv);
+
+        const trueBtn = questionDiv.querySelector(".true");
+        const falseBtn = questionDiv.querySelector(".false");
+
+        trueBtn.addEventListener("click", () => checkAnswer(true, q.answer, questionDiv));
+        falseBtn.addEventListener("click", () => checkAnswer(false, q.answer, questionDiv));
+      });
+    }
+
+    function checkAnswer(userAnswer, correctAnswer, questionDiv) {
+      const buttons = questionDiv.querySelectorAll("button");
+      buttons.forEach(btn => btn.disabled = true);
+      if (userAnswer === correctAnswer) {
+        questionDiv.style.backgroundColor = "#dcfce7";
+        score++;
+      } else {
+        questionDiv.style.backgroundColor = "#fee2e2";
+      }
+      if (document.querySelectorAll("button:not([disabled])").length === 0) {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      resultDiv.innerHTML = `✅ Τελική Βαθμολογία: <strong>${score}</strong> / ${questions.length}`;
+    }
+
+    loadQuiz();
+  </script>
+</body>
+</html>
